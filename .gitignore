@@ -1,0 +1,10 @@
+.venv/
+env/
+__pycache__/
+*.pyc
+users.json
+static/user_uploads/
+*.log
+.env
+.DS_Store
+
