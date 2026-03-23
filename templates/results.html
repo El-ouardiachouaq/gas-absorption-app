@@ -35,6 +35,24 @@
 
 <!-- KEY METRICS SECTION -->
 
+{% if computation_time is defined and memory_used is defined %}
+<div class="top-metric-grid mb-4" style="display:flex;gap:1rem;padding:1rem;border:2px solid #00bfff;border-radius:10px;background:rgba(0, 190, 255, 0.06);">
+    <div class="stat-card" style="flex: 0 0 auto; min-width: 210px;">
+        <div class="stat-label">
+            <i class="fas fa-clock me-2" style="color: #FFA500;"></i>Computation Time
+        </div>
+        <div class="stat-value">{{ computation_time }} s</div>
+    </div>
+
+    <div class="stat-card" style="flex: 0 0 auto; min-width: 210px;">
+        <div class="stat-label">
+            <i class="fas fa-memory me-2" style="color: #FFA500;"></i>Memory Used
+        </div>
+        <div class="stat-value">{{ memory_used }} {{ memory_unit }}</div>
+    </div>
+</div>
+{% endif %}
+
 <div class="metric-grid mb-5">
 
 <div class="stat-card">
@@ -107,9 +125,16 @@
 
     </div>
 
+{% if process_type == 'desorption' %}
+<div style="display: flex; gap: 1rem; margin-bottom: 1rem;">
+    <div id="graph_x" style="flex: 1; height: 520px; background: rgba(0, 102, 255, 0.05); border-radius: 8px; padding: 16px;"></div>
+    <div id="graph_y" style="flex: 1; height: 520px; background: rgba(0, 102, 255, 0.05); border-radius: 8px; padding: 16px;"></div>
+</div>
+{% else %}
 <div style="background: rgba(0, 102, 255, 0.05); border-radius: 8px; padding: 16px;">
     <div id="graph" style="height: 550px;"></div>
 </div>
+{% endif %}
 
 {% if process_type == 'absorption' %}
 <div class="card mb-4">
@@ -219,8 +244,17 @@
 
 <script>
 
-var graphs = JSON.parse('{{ graphJSON | safe }}');
-Plotly.newPlot("graph", graphs.data, graphs.layout);
+var processType = '{{ process_type }}';
+
+if (processType === 'desorption') {
+    var graphX = JSON.parse('{{ graphJSON_x | safe }}');
+    var graphY = JSON.parse('{{ graphJSON_y | safe }}');
+    Plotly.newPlot('graph_x', graphX.data, graphX.layout);
+    Plotly.newPlot('graph_y', graphY.data, graphY.layout);
+} else {
+    var graphs = JSON.parse('{{ graphJSON | safe }}');
+    Plotly.newPlot('graph', graphs.data, graphs.layout);
+}
 
 {% if process_type == 'absorption' %}
 var sensitivity = JSON.parse('{{ stage_sens_JSON | safe }}');
@@ -249,8 +283,9 @@ a.click();
 }
 
 function downloadPNG(){
+    var targetId = (processType === 'desorption') ? 'graph_x' : 'graph';
     Plotly.toImage(
-    document.getElementById("graph"),
+    document.getElementById(targetId),
     {format:"png", width:1200, height:700}
     
     ).then(function(dataUrl){

@@ -9,6 +9,8 @@ Features:
 - Operating line (L'/G' + y0)
 - Automatic McCabe-Thiele staircase generation
 - Minimum theoretical stages
+- Absorption and desorption modes support (cross-flow, counter-current, co-current)
+- Computation time and peak memory usage metrics in results
 - Interactive Plotly chart (equilibrium + operating + staircase)
 - Export PNG, CSV, PDF
 - Pedagogical mode (step-by-step)

@@ -192,8 +192,15 @@ def sensitivity_analysis(y0, ytarget, m, mode="cross"):
 def plot_mccabe(G, L, m, y0, N, stage_details, output_path="static/mccabe.png"):
     import matplotlib.pyplot as plt
 
-    # Courbe d'équilibre
+    # Courbe d'équilibre (range dynamique)
+    max_stage_x = max([stage["X"] for stage in stage_details], default=0)
+    max_stage_y = max([stage["Y"] for stage in stage_details], default=y0 / (1 - y0))
+
+    x_plot_max = max(0.01, max_stage_x * 1.2, y0 / (1 - y0) / m * 1.2)
+    y_plot_max = max(0.01, max_stage_y * 1.2, y0 / (1 - y0) * 1.2)
+
     X_eq = [i / 100 for i in range(101)]
+    X_eq = [x * x_plot_max for x in X_eq]
     Y_eq = [m * x for x in X_eq]
 
     plt.figure(figsize=(7, 7))

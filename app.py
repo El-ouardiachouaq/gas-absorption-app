@@ -2,11 +2,14 @@ from flask import Flask, render_template, request, send_file, redirect, url_for,
 from calculations.absorption_solver import solve_absorption, sensitivity_analysis
 from calculations.desorption_solver import solve_desorption
 from calculations.report import create_report
+import numpy as np
 import plotly.graph_objs as go
 import plotly
 import json
 import os
 import re
+import time
+import tracemalloc
 from werkzeug.security import generate_password_hash, check_password_hash
 
 app = Flask(__name__)
@@ -162,54 +165,72 @@ def calculate():
             if process_type == "desorption":
                 n_stages = int(request.form.get("n_stages", 3))
                 mode = request.form.get("mode", "cross")
+                
+                # Start measurement
+                tracemalloc.start()
+                start_time = time.time()
+                
                 stage_details, x_values, y_plot, S, Gi, stages = solve_desorption(x0, G, L, m, n_stages, mode=mode)
+                
+                # Stop measurement
+                end_time = time.time()
+                current, peak = tracemalloc.get_traced_memory()
+                tracemalloc.stop()
+                
+                computation_time = round(end_time - start_time, 4)
+                memory_used_kb = peak / 1024
+                if memory_used_kb > 1024:
+                    memory_used = round(memory_used_kb / 1024, 2)
+                    memory_unit = "MB"
+                else:
+                    memory_used = round(memory_used_kb, 2)
+                    memory_unit = "KB"
                 
                 table = [(step["stage"], step["x_in"], step["y_out"]) for step in stage_details]
                 final_x = x_values[-1] if len(x_values) > 0 else x0
                 
                 # -------- Desorption Graph --------
-                fig_des = go.Figure()
                 stages_arr = list(range(stages + 1))
-                
-                fig_des.add_trace(go.Scatter(
+
+                fig_des_x = go.Figure()
+                fig_des_x.add_trace(go.Scatter(
                     x=stages_arr,
                     y=x_values,
                     mode="lines+markers",
                     name="Liquid Comp. (x)",
                     line=dict(color="#00CFFF", width=3)
                 ))
+                fig_des_x.update_layout(
+                    title="Desorption Liquid Composition",
+                    xaxis_title="Stage Number",
+                    yaxis_title="Liquid Mole Fraction",
+                    template="plotly_dark",
+                    paper_bgcolor="#001128",
+                    plot_bgcolor="#001128",
+                    font=dict(color="#E9F4FF")
+                )
 
-                fig_des.add_trace(go.Scatter(
+                fig_des_y = go.Figure()
+                fig_des_y.add_trace(go.Scatter(
                     x=stages_arr,
                     y=y_plot,
                     mode="lines+markers",
                     name="Gas Comp. (y)",
                     line=dict(color="#FF4500", width=3)
                 ))
-
-                fig_des.update_layout(
-                    title="Desorption Composition Profile",
+                fig_des_y.update_layout(
+                    title="Desorption Gas Composition",
                     xaxis_title="Stage Number",
-                    yaxis_title="Mole Fraction",
+                    yaxis_title="Gas Mole Fraction",
                     template="plotly_dark",
                     paper_bgcolor="#001128",
                     plot_bgcolor="#001128",
-                    font=dict(color="#E9F4FF"),
-                    xaxis=dict(
-                        gridcolor="#1F4B7A", zerolinecolor="#1F4B7A",
-                        linecolor="#4EA4FF", tickcolor="#4EA4FF", 
-                        tickmode="linear", dtick=1
-                    ),
-                    yaxis=dict(
-                        gridcolor="#1F4B7A", zerolinecolor="#1F4B7A",
-                        linecolor="#4EA4FF", tickcolor="#4EA4FF"
-                    ),
-                    legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
-                    hovermode="x unified"
+                    font=dict(color="#E9F4FF")
                 )
 
-                graphJSON = json.dumps(fig_des, cls=plotly.utils.PlotlyJSONEncoder)
-                
+                graphJSON_x = json.dumps(fig_des_x, cls=plotly.utils.PlotlyJSONEncoder)
+                graphJSON_y = json.dumps(fig_des_y, cls=plotly.utils.PlotlyJSONEncoder)
+
                 return render_template(
                     "results.html",
                     process_type="desorption",
@@ -226,7 +247,13 @@ def calculate():
                     show_steps=show_steps,
                     ratio=L/G,
                     mode=mode,
-                    y0=0, ytarget=0, absorption_rate=0, graphJSON=graphJSON, stage_sens_JSON="{}"
+                    y0=0, ytarget=0, absorption_rate=0,
+                    graphJSON_x=graphJSON_x,
+                    graphJSON_y=graphJSON_y,
+                    stage_sens_JSON="{}",
+                    computation_time=computation_time,
+                    memory_used=memory_used,
+                    memory_unit=memory_unit
                 )
 
             y0 = float(request.form.get("y0", 0.06))
@@ -234,6 +261,10 @@ def calculate():
             mode = request.form.get("mode", "cross")
 
             # -------- solve absorption --------
+            # Start measurement
+            tracemalloc.start()
+            start_time = time.time()
+            
             eq_x, eq_y, op_x, op_y, stair_x, stair_y, stages, stage_details, ratio = solve_absorption(
                 y0=y0,
                 x0=x0,
@@ -243,6 +274,20 @@ def calculate():
                 ytarget=ytarget,
                 mode=mode
             )
+            
+            # Stop measurement
+            end_time = time.time()
+            current, peak = tracemalloc.get_traced_memory()
+            tracemalloc.stop()
+            
+            computation_time = round(end_time - start_time, 4)
+            memory_used_kb = peak / 1024
+            if memory_used_kb > 1024:
+                memory_used = round(memory_used_kb / 1024, 2)
+                memory_unit = "MB"
+            else:
+                memory_used = round(memory_used_kb, 2)
+                memory_unit = "KB"
         except ValueError as e:
             return render_template("calculate.html", error_message=str(e))
 
@@ -255,6 +300,30 @@ def calculate():
         absorption_rate = ((Y0 - Ytarget) / Y0) * 100
 
         # -------- McCabe Thiele Graph --------
+        # dynamic range based on actual computed staircase values
+        stage_x_points = [step["X"] for step in stage_details] if stage_details else []
+        stage_y_points = [step["Y"] for step in stage_details] if stage_details else []
+
+        x_data_max = max(stage_x_points + [x0, 0.01])
+        y_data_max = max(stage_y_points + [Y0, 0.01])
+
+        x_plot_max = max(x_data_max * 1.2, 0.01)
+        y_plot_max = max(y_data_max * 1.2, 0.01)
+
+        eq_x = np.linspace(0, x_plot_max, 200)
+        eq_y = m * eq_x
+
+        if mode == "counter":
+            op_y = ratio * eq_x + Ytarget
+        elif mode == "co":
+            op_y = ratio * eq_x + Y0
+        elif mode == "cross":
+            op_y = Y0 - ratio * eq_x
+        else:
+            op_y = ratio * eq_x + Ytarget
+
+        op_x = eq_x
+
         fig = go.Figure()
 
         # Équilibre
@@ -333,14 +402,9 @@ def calculate():
             hovermode="closest"
         )
 
-        # cross-flow has usually very small X/Y values after first stage; zoom to show the actual step levels.
-        if mode == "cross":
-            fig.update_xaxes(range=[0, max(0.04, max_stage_x * 1.2)])
-            fig.update_yaxes(range=[0, max(0.02, max_stage_y * 1.2)])
-        else:
-            # keep the full range for counter/co when steps may cover more area
-            fig.update_xaxes(range=[0, max(0.1, max_stage_x * 1.2, x0 * 1.2)])
-            fig.update_yaxes(range=[0, max(0.1, max_stage_y * 1.2, Y0 * 1.2)])
+        # x/y axes are based on actual staircase range, with a small minimum for visibility.
+        fig.update_xaxes(range=[0, x_plot_max])
+        fig.update_yaxes(range=[0, y_plot_max])
 
         graphJSON = json.dumps(fig, cls=plotly.utils.PlotlyJSONEncoder)
 
@@ -401,7 +465,10 @@ def calculate():
             mode=mode,
             show_steps=show_steps,
             stage_details=stage_details,
-            absorption_rate=absorption_rate
+            absorption_rate=absorption_rate,
+            computation_time=computation_time,
+            memory_used=memory_used,
+            memory_unit=memory_unit
         )
 
     return render_template("calculate.html")
