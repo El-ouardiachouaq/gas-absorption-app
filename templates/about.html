@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<!-- ABOUT PAGE HEADER -->
+<section class="about-header mb-5">
+    <div class="container-fluid">
+        <div class="row justify-content-center">
+            <div class="col-xl-8 col-lg-10 text-center">
+                <h1 class="about-title">About Us</h1>
+                <p class="about-subtitle">Meet the team behind the AOAF Gas Absorption Solver</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="about-intro mb-5">
+    <div class="container-fluid">
+        <div class="row justify-content-center">
+            <div class="col-xl-9 col-lg-10 text-center">
+                <p class="intro-text">We are a dedicated team of Chemical Process Engineering students building a modern gas absorption analysis tool for engineering education and practical process insight. Our goal is to combine elegant design, thoughtful interaction, and reliable calculation support for every user.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="team-section">
+    <div class="container-fluid">
+        <div class="row g-4 team-grid">
+            <div class="col-xl-3 col-lg-4 col-md-6">
+                <div class="team-card">
+                    <div class="team-photo">
+                        <img src="{{ url_for('static', filename='images/team/olaya.jpg') }}" alt="Olaya AMMAR">
+                    </div>
+                    <div class="team-info">
+                        <h4 class="team-name">OLAYA AMMAR</h4>
+                        <p class="team-role">Engineering Student</p>
+                        <p class="team-description">Engineering student in Chemical Process Engineering, interested in process simulation, mass transfer, and practical industrial problem solving.</p>
+                        <div class="team-contact">
+                            <div class="team-contact-item">
+                                <i class="fas fa-envelope"></i>
+                                <span>ammar.olaya1161.fsts@uhp.ac.ma</span>
+                            </div>
+                            <div class="team-contact-item">
+                                <i class="fas fa-phone"></i>
+                                <span>0775164054</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-xl-3 col-lg-4 col-md-6">
+                <div class="team-card">
+                    <div class="team-photo">
+                        <img src="{{ url_for('static', filename='images/team/achouaq.jpg') }}" alt="Achouaq EL-OUARDI">
+                    </div>
+                    <div class="team-info">
+                        <h4 class="team-name">ACHOUAQ EL-OUARDI</h4>
+                        <p class="team-role">Engineering Student</p>
+                        <p class="team-description">Engineering student in Chemical Process Engineering, passionate about scientific projects, analytical thinking, and developing useful engineering solutions.</p>
+                        <div class="team-contact">
+                            <div class="team-contact-item">
+                                <i class="fas fa-envelope"></i>
+                                <span>el-ouardi.achouaq8021.fsts@uhp.ac.ma</span>
+                            </div>
+                            <div class="team-contact-item">
+                                <i class="fas fa-phone"></i>
+                                <span>0681383398</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-xl-3 col-lg-4 col-md-6">
+                <div class="team-card">
+                    <div class="team-photo">
+                        <img src="{{ url_for('static', filename='images/team/anass.jpg') }}" alt="Anass MARZAK">
+                    </div>
+                    <div class="team-info">
+                        <h4 class="team-name">ANASS MARZAK</h4>
+                        <p class="team-role">Engineering Student</p>
+                        <p class="team-description">Engineering student in Chemical Process Engineering, motivated by process modeling, optimization, and applying engineering methods to real-world systems.</p>
+                        <div class="team-contact">
+                            <div class="team-contact-item">
+                                <i class="fas fa-envelope"></i>
+                                <span>marzak.anass6564.fsts@uhp.ac.ma</span>
+                            </div>
+                            <div class="team-contact-item">
+                                <i class="fas fa-phone"></i>
+                                <span>0714484677</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-xl-3 col-lg-4 col-md-6">
+                <div class="team-card">
+                    <div class="team-photo">
+                        <img src="{{ url_for('static', filename='images/team/fatima.jpg') }}" alt="Fatima Zohra MORJAN">
+                    </div>
+                    <div class="team-info">
+                        <h4 class="team-name">FATIMA ZOHRA MORJAN</h4>
+                        <p class="team-role">Engineering Student</p>
+                        <p class="team-description">Engineering student in Chemical Process Engineering, interested in process analysis, teamwork, and contributing to innovative engineering applications.</p>
+                        <div class="team-contact">
+                            <div class="team-contact-item">
+                                <i class="fas fa-phone"></i>
+                                <span>0709707388</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}

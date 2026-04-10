@@ -81,6 +81,48 @@ body {
     padding-bottom: 20px;
 }
 
+.brand-logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none;
+    transition: var(--transition);
+    color: inherit;
+}
+
+.brand-logo:hover {
+    transform: scale(1.02);
+}
+
+.brand-logo-image {
+    width: 44px;
+    height: 44px;
+    object-fit: contain;
+    border-radius: 14px;
+    background: rgba(0, 102, 255, 0.12);
+    padding: 8px;
+    box-shadow: 0 0 24px rgba(0, 102, 255, 0.18);
+}
+
+.brand-copy {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.1;
+}
+
+.brand-name {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text-primary);
+}
+
+.brand-tagline {
+    font-size: 11px;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
 .logo-container {
     display: flex;
     align-items: center;
@@ -187,6 +229,34 @@ body {
     box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
 }
 
+.topbar-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text-primary);
+    letter-spacing: 0.04em;
+}
+
+.sidebar-brand-horizontal {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+}
+
+.sidebar-brand-icon {
+    width: 28px;
+    height: 28px;
+    object-fit: contain;
+    display: block;
+}
+
+.sidebar-brand-name {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text-primary);
+    line-height: 1;
+}
+
 .sidebar-toggle {
     display: none;
     background: none;
@@ -245,6 +315,151 @@ body {
 
 .card-body {
     padding: 24px;
+}
+
+.about-header {
+    text-align: center;
+    margin-bottom: 12px;
+}
+
+.about-title {
+    font-size: 3rem;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    margin-bottom: 0.6rem;
+    color: #f8fbff;
+}
+
+.about-subtitle {
+    font-size: 1.05rem;
+    color: var(--text-secondary);
+    max-width: 700px;
+    margin: 0 auto;
+    line-height: 1.7;
+}
+
+.about-intro {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 26px;
+    padding: 34px 30px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.18);
+}
+
+.intro-text {
+    font-size: 1rem;
+    color: var(--text-secondary);
+    line-height: 1.9;
+    margin-bottom: 0;
+}
+
+.team-card {
+    background: linear-gradient(180deg, rgba(10, 14, 39, 0.98), rgba(26, 31, 58, 0.96));
+    border: 1px solid rgba(64, 123, 255, 0.18);
+    border-radius: 28px;
+    overflow: hidden;
+    transition: var(--transition);
+    box-shadow: 0 22px 45px rgba(0, 102, 255, 0.12);
+}
+
+.team-card:hover {
+    transform: translateY(-6px);
+    border-color: rgba(0, 102, 255, 0.28);
+    box-shadow: 0 28px 68px rgba(0, 102, 255, 0.18);
+}
+
+.team-photo {
+    display: flex;
+    justify-content: center;
+    padding-top: 32px;
+}
+
+.team-photo img {
+    width: 124px;
+    height: 124px;
+    object-fit: cover;
+    border-radius: 50%;
+    border: 4px solid rgba(0, 102, 255, 0.22);
+    box-shadow: 0 18px 40px rgba(0, 102, 255, 0.16);
+}
+
+.team-info {
+    padding: 26px 24px 28px;
+    text-align: center;
+}
+
+.team-name {
+    font-size: 1.15rem;
+    font-weight: 700;
+    margin-bottom: 8px;
+    color: #ffffff;
+}
+
+.team-role {
+    color: var(--secondary-color);
+    font-size: 0.92rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 18px;
+}
+
+.team-description {
+    color: var(--text-secondary);
+    font-size: 0.96rem;
+    line-height: 1.8;
+    margin-bottom: 20px;
+}
+
+.team-contact {
+    display: grid;
+    gap: 10px;
+    justify-items: center;
+    justify-content: center;
+}
+
+.team-contact-item {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    color: var(--text-primary);
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 16px;
+    padding: 12px 14px;
+    width: 100%;
+    max-width: 280px;
+}
+
+.team-contact-item i {
+    color: var(--primary-color);
+    min-width: 22px;
+    text-align: center;
+}
+
+.team-contact-item span {
+    font-size: 0.95rem;
+    color: #e9eff8;
+}
+
+@media (max-width: 991px) {
+    .about-title {
+        font-size: 2.7rem;
+    }
+}
+
+@media (max-width: 767px) {
+    .about-title {
+        font-size: 2.2rem;
+    }
+
+    .about-intro {
+        padding: 26px 20px;
+    }
+
+    .team-info {
+        padding: 22px 18px 22px;
+    }
 }
 
 /* ================== FORMS ================== */
@@ -317,6 +532,23 @@ body {
 .form-floating > .form-control:focus ~ label,
 .form-floating > .form-control:not(:placeholder-shown) ~ label {
     color: var(--primary-color);
+}
+
+/* Form Validation */
+.form-control.is-valid {
+    border-color: var(--success-color);
+    background: rgba(16, 185, 129, 0.1);
+}
+
+.form-control.is-invalid {
+    border-color: var(--accent-color);
+    background: rgba(255, 107, 107, 0.1);
+}
+
+.btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none !important;
 }
 
 /* ================== BUTTONS ================== */
@@ -550,11 +782,24 @@ body {
     z-index: 1;
 }
 
-.hero-icon {
-    font-size: 64px;
-    color: var(--primary-color);
-    margin-bottom: 20px;
-    animation: float 3s ease-in-out infinite;
+.hero-main-logo-wrapper {
+    margin-bottom: 24px;
+}
+
+.hero-main-logo {
+    width: min(200px, 100%);
+    max-width: 200px;
+    height: auto;
+    display: block;
+    margin: 0 auto;
+    object-fit: contain;
+    border-radius: 18px;
+    box-shadow: 0 20px 50px rgba(0, 102, 255, 0.18);
+    transition: var(--transition);
+}
+
+.hero-main-logo:hover {
+    transform: scale(1.02);
 }
 
 .hero-title {
@@ -786,6 +1031,16 @@ body {
         padding: 24px;
     }
 
+    .topbar-app-icon,
+    .topbar-monogram {
+        width: 28px;
+        height: 28px;
+    }
+
+    .hero-main-logo {
+        width: min(180px, 100%);
+    }
+
     .hero-title {
         font-size: 32px;
     }
@@ -822,6 +1077,39 @@ body {
     .table thead th,
     .table tbody td {
         padding: 10px;
+    }
+
+    .about-title {
+        font-size: 36px;
+    }
+
+    .about-subtitle {
+        font-size: 18px;
+    }
+
+    .team-section {
+        padding: 20px 10px;
+    }
+
+    .team-card {
+        padding: 20px;
+    }
+
+    .team-photo {
+        width: 100px;
+        height: 100px;
+    }
+
+    .contact-section {
+        padding: 40px 10px;
+    }
+
+    .contact-card {
+        padding: 30px 20px;
+    }
+
+    .contact-title {
+        font-size: 28px;
     }
 }
 

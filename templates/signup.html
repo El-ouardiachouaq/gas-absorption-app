@@ -1,45 +1,317 @@
 {% extends "base.html" %}
 {% block content %}
-<div class="card mx-auto mt-5" style="max-width: 550px;">
-    <div class="card-body">
-        <h3 class="card-title">Inscription</h3>
-        {% with messages = get_flashed_messages(with_categories=true) %}
-        {% if messages %}
-        <div class="mt-3">
-            {% for category, msg in messages %}
-            <div class="alert alert-{{ category }}" role="alert">{{ msg }}</div>
-            {% endfor %}
-        </div>
-        {% endif %}
-        {% endwith %}
+<div class="container py-4">
+    <div class="card mx-auto shadow-sm" style="max-width: 680px;">
+        <div class="card-body p-4">
+            <h3 class="card-title mb-2">Create Account</h3>
+            <p class="text-muted mb-4">Complete the form below to register and receive your 6-digit verification code.</p>
 
-        <form action="{{ url_for('signup') }}" method="post">
-            <div class="row g-3 mb-3">
-                <div class="col">
-                    <label for="first_name" class="form-label">Prénom</label>
-                    <input type="text" class="form-control" id="first_name" name="first_name" required>
+            {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            <div class="mb-4">
+                {% for category, msg in messages %}
+                <div class="alert alert-{{ category }}" role="alert">{{ msg }}</div>
+                {% endfor %}
+            </div>
+            {% endif %}
+            {% endwith %}
+
+            <form action="{{ url_for('signup') }}" method="post" id="signupForm">
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label for="first_name" class="form-label">First Name</label>
+                        <input
+                            type="text"
+                            class="form-control"
+                            id="first_name"
+                            name="first_name"
+                            value="{{ request.form.get('first_name', '') }}"
+                            autocomplete="given-name"
+                            required
+                        >
+                        <div id="firstNameError" class="text-danger small mt-1"></div>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="last_name" class="form-label">Last Name</label>
+                        <input
+                            type="text"
+                            class="form-control"
+                            id="last_name"
+                            name="last_name"
+                            value="{{ request.form.get('last_name', '') }}"
+                            autocomplete="family-name"
+                            required
+                        >
+                        <div id="lastNameError" class="text-danger small mt-1"></div>
+                    </div>
                 </div>
-                <div class="col">
-                    <label for="last_name" class="form-label">Nom</label>
-                    <input type="text" class="form-control" id="last_name" name="last_name" required>
+
+                <div class="mb-3">
+                    <label for="username" class="form-label">Username</label>
+                    <input
+                        type="text"
+                        class="form-control"
+                        id="username"
+                        name="username"
+                        value="{{ request.form.get('username', '') }}"
+                        autocomplete="username"
+                        required
+                    >
+                    <div id="usernameError" class="text-danger small mt-1"></div>
                 </div>
-            </div>
-            <div class="mb-3">
-                <label for="username" class="form-label">Nom d'utilisateur</label>
-                <input type="text" class="form-control" id="username" name="username" required>
-            </div>
-            <div class="mb-3">
-                <label for="password" class="form-label">Mot de passe</label>
-                <input type="password" class="form-control" id="password" name="password" required>
-                <div class="form-text">min 6 caractères, lettres + chiffres + symboles</div>
-            </div>
-            <div class="mb-3">
-                <label for="confirm" class="form-label">Confirmer mot de passe</label>
-                <input type="password" class="form-control" id="confirm" name="confirm" required>
-            </div>
-            <button type="submit" class="btn btn-success">Créer un compte</button>
-            <a href="{{ url_for('login') }}" class="btn btn-link">Déjà inscrit ?</a>
-        </form>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label for="email" class="form-label">Email</label>
+                        <input
+                            type="email"
+                            class="form-control"
+                            id="email"
+                            name="email"
+                            value="{{ request.form.get('email', '') }}"
+                            autocomplete="email"
+                            required
+                        >
+                        <div id="emailError" class="text-danger small mt-1"></div>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="confirm_email" class="form-label">Confirm Email</label>
+                        <input
+                            type="email"
+                            class="form-control"
+                            id="confirm_email"
+                            name="confirm_email"
+                            value="{{ request.form.get('confirm_email', '') }}"
+                            autocomplete="email"
+                            onpaste="return false;"
+                            required
+                        >
+                        <div id="confirmEmailError" class="text-danger small mt-1"></div>
+                    </div>
+                </div>
+
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <label for="password" class="form-label">Password</label>
+                        <input
+                            type="password"
+                            class="form-control"
+                            id="password"
+                            name="password"
+                            autocomplete="new-password"
+                            required
+                        >
+                        <div class="form-text">Password must contain at least 8 characters, including uppercase, lowercase, number, and symbol</div>
+                        <div id="passwordStrength" class="mt-1"></div>
+                        <div id="passwordError" class="text-danger small mt-1"></div>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="confirm_password" class="form-label">Confirm Password</label>
+                        <input
+                            type="password"
+                            class="form-control"
+                            id="confirm_password"
+                            name="confirm_password"
+                            autocomplete="new-password"
+                            onpaste="return false;"
+                            required
+                        >
+                        <div id="confirmPasswordError" class="text-danger small mt-1"></div>
+                    </div>
+                </div>
+
+                <div class="d-grid gap-2 d-sm-flex">
+                    <button type="submit" class="btn btn-success" id="submitBtn">Create account</button>
+                    <a href="{{ url_for('login') }}" class="btn btn-outline-secondary">Back to login</a>
+                </div>
+            </form>
+        </div>
     </div>
 </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('signupForm');
+    const submitBtn = document.getElementById('submitBtn');
+    const passwordInput = document.getElementById('password');
+    const confirmPasswordInput = document.getElementById('confirm_password');
+    const emailInput = document.getElementById('email');
+    const confirmEmailInput = document.getElementById('confirm_email');
+    const firstNameInput = document.getElementById('first_name');
+    const lastNameInput = document.getElementById('last_name');
+    const usernameInput = document.getElementById('username');
+
+    const passwordError = document.getElementById('passwordError');
+    const confirmPasswordError = document.getElementById('confirmPasswordError');
+    const emailError = document.getElementById('emailError');
+    const confirmEmailError = document.getElementById('confirmEmailError');
+    const firstNameError = document.getElementById('firstNameError');
+    const lastNameError = document.getElementById('lastNameError');
+    const usernameError = document.getElementById('usernameError');
+    const passwordStrength = document.getElementById('passwordStrength');
+
+    // Password validation regex
+    const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*])[A-Za-z\d!@#$%^&*]{8,}$/;
+
+    function validatePassword(password) {
+        return passwordRegex.test(password);
+    }
+
+    function checkPasswordStrength(password) {
+        let score = 0;
+        if (password.length >= 8) score++;
+        if (/[a-z]/.test(password)) score++;
+        if (/[A-Z]/.test(password)) score++;
+        if (/\d/.test(password)) score++;
+        if (/[!@#$%^&*]/.test(password)) score++;
+
+        if (score <= 2) return 'weak';
+        if (score <= 4) return 'medium';
+        return 'strong';
+    }
+
+    function updatePasswordStrength() {
+        const password = passwordInput.value;
+        const strength = checkPasswordStrength(password);
+        let color, text;
+        switch (strength) {
+            case 'weak':
+                color = '#dc3545';
+                text = 'Weak';
+                break;
+            case 'medium':
+                color = '#ffc107';
+                text = 'Medium';
+                break;
+            case 'strong':
+                color = '#28a745';
+                text = 'Strong';
+                break;
+        }
+        passwordStrength.innerHTML = `<small style="color: ${color};">Password Strength: ${text}</small>`;
+    }
+
+    function validateField(input, errorDiv, validator) {
+        const value = input.value.trim();
+        if (!value) {
+            errorDiv.textContent = 'This field is required.';
+            input.classList.add('is-invalid');
+            return false;
+        }
+        if (validator && !validator(value)) {
+            errorDiv.textContent = 'Invalid input.';
+            input.classList.add('is-invalid');
+            return false;
+        }
+        errorDiv.textContent = '';
+        input.classList.remove('is-invalid');
+        input.classList.add('is-valid');
+        return true;
+    }
+
+    function validateEmailMatch() {
+        const email = emailInput.value.trim();
+        const confirmEmail = confirmEmailInput.value.trim();
+        if (email && confirmEmail && email !== confirmEmail) {
+            confirmEmailError.textContent = 'Emails do not match.';
+            confirmEmailInput.classList.add('is-invalid');
+            return false;
+        }
+        confirmEmailError.textContent = '';
+        confirmEmailInput.classList.remove('is-invalid');
+        if (confirmEmail) confirmEmailInput.classList.add('is-valid');
+        return true;
+    }
+
+    function validatePasswordMatch() {
+        const password = passwordInput.value;
+        const confirmPassword = confirmPasswordInput.value;
+        if (password && confirmPassword && password !== confirmPassword) {
+            confirmPasswordError.textContent = 'Passwords do not match.';
+            confirmPasswordInput.classList.add('is-invalid');
+            return false;
+        }
+        confirmPasswordError.textContent = '';
+        confirmPasswordInput.classList.remove('is-invalid');
+        if (confirmPassword) confirmPasswordInput.classList.add('is-valid');
+        return true;
+    }
+
+    function checkAllFieldsFilled() {
+        const fields = [firstNameInput, lastNameInput, usernameInput, emailInput, confirmEmailInput, passwordInput, confirmPasswordInput];
+        return fields.every(field => field.value.trim() !== '');
+    }
+
+    function updateButtonState() {
+        const allFilled = checkAllFieldsFilled();
+        const passwordValid = validatePassword(passwordInput.value);
+        const emailsMatch = validateEmailMatch();
+        const passwordsMatch = validatePasswordMatch();
+        const isValid = allFilled && passwordValid && emailsMatch && passwordsMatch;
+        submitBtn.disabled = !isValid;
+        submitBtn.style.opacity = isValid ? '1' : '0.5';
+    }
+
+    // Event listeners
+    passwordInput.addEventListener('input', function() {
+        validateField(passwordInput, passwordError, validatePassword);
+        updatePasswordStrength();
+        validatePasswordMatch();
+        updateButtonState();
+    });
+
+    confirmPasswordInput.addEventListener('input', function() {
+        validatePasswordMatch();
+        updateButtonState();
+    });
+
+    emailInput.addEventListener('input', function() {
+        validateField(emailInput, emailError);
+        validateEmailMatch();
+        updateButtonState();
+    });
+
+    confirmEmailInput.addEventListener('input', function() {
+        validateField(confirmEmailInput, confirmEmailError);
+        validateEmailMatch();
+        updateButtonState();
+    });
+
+    firstNameInput.addEventListener('input', function() {
+        validateField(firstNameInput, firstNameError);
+        updateButtonState();
+    });
+
+    lastNameInput.addEventListener('input', function() {
+        validateField(lastNameInput, lastNameError);
+        updateButtonState();
+    });
+
+    usernameInput.addEventListener('input', function() {
+        validateField(usernameInput, usernameError);
+        updateButtonState();
+    });
+
+    // Form submission
+    form.addEventListener('submit', function(e) {
+        if (!validatePassword(passwordInput.value)) {
+            e.preventDefault();
+            passwordError.textContent = 'Password must contain at least 8 characters, including uppercase, lowercase, number, and symbol.';
+            passwordInput.classList.add('is-invalid');
+        }
+        if (!validateEmailMatch()) {
+            e.preventDefault();
+        }
+        if (!validatePasswordMatch()) {
+            e.preventDefault();
+        }
+        if (!checkAllFieldsFilled()) {
+            e.preventDefault();
+        }
+    });
+
+    // Initial state
+    updateButtonState();
+});
+</script>
 {% endblock %}
